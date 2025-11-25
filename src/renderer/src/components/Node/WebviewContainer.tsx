@@ -16,8 +16,19 @@ declare global {
     }
 }
 
+// Helper to normalize URLs (remove trailing slashes for comparison)
+const normalizeUrl = (url: string) => {
+    try {
+        const u = new URL(url)
+        return u.origin + u.pathname.replace(/\/$/, '') + u.search + u.hash
+    } catch (e) {
+        return url
+    }
+}
+
 const WebviewContainer = ({ node }: WebviewContainerProps) => {
     const webviewRef = useRef<any>(null)
+    const isFirstLoadRef = useRef(true) // Track initial load
     const { updateNode, spawnNode } = useGraphStore()
 
     useEffect(() => {
@@ -41,31 +52,25 @@ const WebviewContainer = ({ node }: WebviewContainerProps) => {
 
         // Navigation events - spawn new node instead of navigating
         const handleWillNavigate = (e: any) => {
-            console.log('🛑 [WILL-NAVIGATE]', {
-                url: e.url,
-                currentUrl: node.url,
-                webviewSrc: webview.src,
-                isSame: e.url === node.url
-            })
+            const currentNormalized = normalizeUrl(node.url)
+            const targetNormalized = normalizeUrl(e.url)
+            const webviewSrcNormalized = normalizeUrl(webview.src)
 
-            // Only intercept if it's a different URL (not the same page)
-            if (e.url !== node.url && e.url !== webview.src) {
-                console.log('🚫 PREVENTING NAVIGATION & SPAWNING NODE')
+            // Only intercept if it's a different URL
+            if (targetNormalized !== currentNormalized && targetNormalized !== webviewSrcNormalized) {
                 e.preventDefault()
-                // Spawn new node
                 spawnNode(e.url, node.id)
             }
         }
 
         // Did navigate in page (SPA / Hash changes)
         const handleDidNavigateInPage = (e: any) => {
-            console.log('🔄 [DID-NAVIGATE-IN-PAGE]', {
-                url: e.url,
-                isMainFrame: e.isMainFrame
-            })
+            if (isFirstLoadRef.current) return
 
-            if (e.isMainFrame && e.url !== node.url) {
-                console.log('⚡ [SPA INTERCEPT] Spawning node and reverting parent')
+            const currentNormalized = normalizeUrl(node.url)
+            const targetNormalized = normalizeUrl(e.url)
+
+            if (e.isMainFrame && targetNormalized !== currentNormalized) {
                 spawnNode(e.url, node.id)
                 if (webview.canGoBack()) {
                     webview.goBack()
@@ -75,13 +80,16 @@ const WebviewContainer = ({ node }: WebviewContainerProps) => {
 
         // Did navigate (Standard navigation that slipped through)
         const handleDidNavigate = (e: any) => {
-            console.log('⚓ [DID-NAVIGATE]', {
-                url: e.url,
-                httpResponseCode: e.httpResponseCode
-            })
+            // Ignore the very first navigation (loading the initial URL)
+            if (isFirstLoadRef.current) {
+                isFirstLoadRef.current = false
+                return
+            }
 
-            if (e.url !== node.url) {
-                console.log('⚡ [NAV INTERCEPT] Spawning node and reverting parent')
+            const currentNormalized = normalizeUrl(node.url)
+            const targetNormalized = normalizeUrl(e.url)
+
+            if (targetNormalized !== currentNormalized) {
                 spawnNode(e.url, node.id)
                 if (webview.canGoBack()) {
                     webview.goBack()
@@ -91,21 +99,17 @@ const WebviewContainer = ({ node }: WebviewContainerProps) => {
 
         // New window event (when clicking links with target="_blank")
         const handleNewWindow = (e: any) => {
-            console.log('✨ [NEW-WINDOW]', e.url)
             e.preventDefault()
-            // Spawn new node
             spawnNode(e.url, node.id)
         }
 
         // Did start loading
         const handleDidStartLoading = () => {
-            console.log('⏳ [DID-START-LOADING]')
             updateNode(node.id, { title: 'Loading...' })
         }
 
         // Did finish loading
         const handleDidFinishLoad = () => {
-            console.log('✅ [DID-FINISH-LOAD]')
             // Get the title after load
             if (webview.getTitle) {
                 const title = webview.getTitle()
@@ -156,3 +160,4 @@ const WebviewContainer = ({ node }: WebviewContainerProps) => {
 }
 
 export default WebviewContainer
+
