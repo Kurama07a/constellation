@@ -1,0 +1,27 @@
+.resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 24px;
+    height: 24px;
+    cursor: nwse-resize;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 4px;
+    color: var(--color-steel-500);
+    transition: color var(--transition-fast);
+    z-index: 100;
+}
+
+.resize-handle:hover {
+    color: var(--color-ivory-200);
+}
+
+.resize-handle.resizing {
+    color: var(--color-ivory-100);
+}
+
+.resize-handle svg {
+    pointer-events: none;
+}

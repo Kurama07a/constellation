@@ -1,0 +1,91 @@
+.node-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.placeholder-screenshot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) brightness(0.5);
+    transition: filter var(--transition-normal);
+}
+
+.node-placeholder:hover .placeholder-screenshot {
+    filter: grayscale(70%) brightness(0.7);
+}
+
+.placeholder-empty {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    background: var(--color-zinc-900);
+    color: var(--color-text-muted);
+}
+
+.placeholder-icon {
+    font-size: 48px;
+    opacity: 0.5;
+}
+
+.placeholder-text {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.placeholder-url {
+    font-size: 11px;
+    opacity: 0.6;
+    max-width: 80%;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.placeholder-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 10, 11, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.node-placeholder:hover .placeholder-overlay {
+    opacity: 1;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--color-steel-700);
+    border-top-color: var(--color-ivory-300);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.overlay-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ivory-200);
+}
